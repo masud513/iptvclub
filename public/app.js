@@ -350,10 +350,37 @@ document.addEventListener('DOMContentLoaded', () => {
     playStream(channel.url);
   }
 
+  function getYouTubeId(url) {
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[2].length === 11) ? match[2] : null;
+  }
+
   function playStream(url) {
     showLoader(true);
     showError(false);
     clearReconnect();
+
+    const youtubeId = getYouTubeId(url);
+    const youtubePlayer = document.getElementById('youtube-player');
+
+    if (youtubeId) {
+      destroyPlayers();
+      videoElement.classList.add('hidden');
+      youtubePlayer.classList.remove('hidden');
+      youtubePlayer.src = `https://www.youtube.com/embed/${youtubeId}?autoplay=1&mute=0&rel=0&modestbranding=1`;
+      showLoader(false);
+      streamStatusText.textContent = 'Playing YouTube';
+      return;
+    } else {
+      if (youtubePlayer) {
+        youtubePlayer.classList.add('hidden');
+        if (youtubePlayer.src !== 'about:blank') {
+          youtubePlayer.src = 'about:blank';
+        }
+      }
+      videoElement.classList.remove('hidden');
+    }
 
     let playUrl = url;
     const hasHeaders = activeChannel && activeChannel.headers && Object.keys(activeChannel.headers).length > 0;
@@ -492,6 +519,11 @@ document.addEventListener('DOMContentLoaded', () => {
       mpegtsPlayer = null;
     }
     videoElement.src = '';
+    
+    const youtubePlayer = document.getElementById('youtube-player');
+    if (youtubePlayer && youtubePlayer.src !== 'about:blank') {
+      youtubePlayer.src = 'about:blank';
+    }
   }
 
   function handlePlaybackError(message) {
@@ -825,6 +857,8 @@ document.addEventListener('DOMContentLoaded', () => {
         loadPlaylist('/playlist3.m3u');
       } else if (e.target.value === 'fifa_sports') {
         loadPlaylist('/playlist4.m3u');
+      } else if (e.target.value === 'sunplex') {
+        loadPlaylist('/playlist5.m3u');
       } else if (e.target.value === 'iptv_org') {
         loadPlaylist('https://iptv-org.github.io/iptv/index.m3u');
       } else {
